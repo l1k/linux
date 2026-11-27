@@ -374,8 +374,10 @@ static irqreturn_t dpc_handler(int irq, void *context)
 	struct pci_dev *pdev = context;
 
 	/*
-	 * According to PCIe r6.0 sec 6.7.6, errors are an expected side effect
-	 * of async removal and should be ignored by software.
+	 * From PCIe r3.1 to r7.1, sec 6.7.6 allowed Surprise Down errors as
+	 * a side effect of async removal which should be ignored by software.
+	 * Newer revisions point to sec 3.2.1 instead, whereby Surprise Down
+	 * errors are blocked on hotplug ports capable of surprise removal.
 	 */
 	if (dpc_is_surprise_removal(pdev)) {
 		dpc_handle_surprise_removal(pdev);
