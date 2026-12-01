@@ -319,7 +319,7 @@ TRACE_EVENT(non_standard_event,
 	{PCI_ERR_UNC_UND,	"Undefined"},			\
 	{PCI_ERR_UNC_DLP,	"Data Link Protocol Error"},	\
 	{PCI_ERR_UNC_SURPDN,	"Surprise Down Error"},		\
-	{PCI_ERR_UNC_POISON_TLP,"Poisoned TLP"},		\
+	{PCI_ERR_UNC_POISON_TLP,"Poisoned TLP Received"},	\
 	{PCI_ERR_UNC_FCP,	"Flow Control Protocol Error"},	\
 	{PCI_ERR_UNC_COMP_TIME,	"Completion Timeout"},		\
 	{PCI_ERR_UNC_COMP_ABORT,"Completer Abort"},		\
@@ -332,7 +332,13 @@ TRACE_EVENT(non_standard_event,
 	{PCI_ERR_UNC_INTN,	"Uncorrectable Internal Error"},\
 	{PCI_ERR_UNC_MCBTLP,	"MC Blocked TLP"},		\
 	{PCI_ERR_UNC_ATOMEG,	"AtomicOp Egress Blocked"},	\
-	{PCI_ERR_UNC_TLPPRE,	"TLP Prefix Blocked Error"}
+	{PCI_ERR_UNC_TLPPRE,	"TLP Prefix Blocked Error"},	\
+	{PCI_ERR_UNC_POISON_BLK,"Poisoned TLP Egress Blocked"},	\
+	{PCI_ERR_UNC_DMWR_BLK,	"DMWr Request Egress Blocked"},	\
+	{PCI_ERR_UNC_IDE_CHECK,	"IDE Check Failed"},		\
+	{PCI_ERR_UNC_MISR_IDE,	"Misrouted IDE TLP"},		\
+	{PCI_ERR_UNC_PCRC_CHECK,"PCRC Check Failed"},		\
+	{PCI_ERR_UNC_XLAT_BLK,	"TLP Translation Egress Blocked"}
 
 TRACE_EVENT(aer_event,
 	TP_PROTO(const char *dev_name,
