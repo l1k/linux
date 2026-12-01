@@ -542,7 +542,7 @@ static const char *aer_correctable_error_string[] = {
 	NULL,
 	NULL,
 	"Timeout",			/* Bit Position 12	*/
-	"NonFatalErr",			/* Bit Position 13	*/
+	"AdvNonFatalErr",		/* Bit Position 13	*/
 	"CorrIntErr",			/* Bit Position 14	*/
 	"HeaderOF",			/* Bit Position 15	*/
 	NULL,				/* Bit Position 16	*/
