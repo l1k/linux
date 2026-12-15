@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <linux/asn1_decoder.h>
 #include <linux/kernel.h>
 #include <linux/key.h>
 #include <keys/asymmetric-type.h>
@@ -8,23 +9,21 @@ int x509_load_certificate_list(const u8 cert_list[],
 			       const unsigned long list_size,
 			       const struct key *keyring)
 {
+	size_t plen, llen, vlen;
 	key_ref_t key;
 	const u8 *p, *end;
-	size_t plen;
 
 	p = cert_list;
 	end = p + list_size;
 	while (p < end) {
-		/* Each cert begins with an ASN.1 SEQUENCE tag and must be more
-		 * than 256 bytes in size.
-		 */
+		/* Each cert begins with an ASN.1 SEQUENCE tag */
 		if (end - p < 4)
 			goto dodgy_cert;
-		if (p[0] != 0x30 ||
-		    p[1] != 0x82)
+		if (p[0] != 0x30)
 			goto dodgy_cert;
-		plen = (p[2] << 8) | p[3];
-		plen += 4;
+		if (asn1_decode_length(p, end - p, &llen, &vlen))
+			goto dodgy_cert;
+		plen = 1 + llen + vlen;
 		if (plen > end - p)
 			goto dodgy_cert;
 
