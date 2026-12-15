@@ -18,4 +18,7 @@ extern int asn1_ber_decoder(const struct asn1_decoder *decoder,
 			    const unsigned char *data,
 			    size_t datalen);
 
+int asn1_decode_length(const unsigned char *data, size_t datalen, size_t *llen,
+		       size_t *vlen);
+
 #endif /* _LINUX_ASN1_DECODER_H */

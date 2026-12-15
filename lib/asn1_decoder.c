@@ -518,5 +518,48 @@ error:
 }
 EXPORT_SYMBOL_GPL(asn1_ber_decoder);
 
+/**
+ * asn1_decode_length - Decode length of an ASN.1 TLV triplet
+ * @data: Pointer to the TLV triplet
+ * @datalen: Length of @data buffer
+ * @llen: Returns the length of the TLV's Length component
+ * @vlen: Returns the length of the TLV's Value component
+ *
+ * Decode the length of an ASN.1 Type/Length/Value triplet and return it in
+ * @llen and @vlen.  Supports short and long form encoding, but not indefinite
+ * length encoding for simplicity.  Supports only a @vlen up to 4 GBytes.
+ * Caller must ensure that @datalen is >= 2.
+ *
+ * Return 0 on success or -EBADMSG on indefinite length encoding, insufficient
+ * @datalen or overflow.
+ */
+int asn1_decode_length(const unsigned char *data, size_t datalen, size_t *llen,
+		       size_t *vlen)
+{
+	__be32 longform = 0;
+
+	if (data[1] < ASN1_INDEFINITE_LENGTH) {
+		*vlen = data[1];
+		*llen = 1;
+		return 0;
+	}
+
+	if (data[1] == ASN1_INDEFINITE_LENGTH)
+		return -EBADMSG; /* unsupported for now */
+
+	*llen = data[1] & ~ASN1_INDEFINITE_LENGTH;
+	if (*llen + 2 > datalen)
+		return -EBADMSG;
+	if (*llen > sizeof(longform))
+		return -EBADMSG;
+
+	memcpy((u8 *)&longform + sizeof(longform) - *llen, data + 2, *llen);
+	*vlen = be32_to_cpu(longform);
+	*llen += 1;
+
+	return 0;
+}
+EXPORT_SYMBOL_GPL(asn1_decode_length);
+
 MODULE_DESCRIPTION("Decoder for ASN.1 BER/DER/CER encoded bytestream");
 MODULE_LICENSE("GPL");

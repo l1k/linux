@@ -574,6 +574,7 @@ int x509_process_extension(void *context, size_t hdrlen,
 	struct x509_parse_context *ctx = context;
 	struct asymmetric_key_id *kid;
 	const unsigned char *v = value;
+	size_t llen, _vlen;
 
 	pr_debug("Extension: %u\n", ctx->last_oid);
 
@@ -581,14 +582,17 @@ int x509_process_extension(void *context, size_t hdrlen,
 		/* Get hold of the key fingerprint */
 		if (ctx->cert->skid || vlen < 3)
 			return -EBADMSG;
-		if (v[0] != ASN1_OTS || v[1] != vlen - 2)
+		if (v[0] != ASN1_OTS)
 			return -EBADMSG;
-		v += 2;
-		vlen -= 2;
+		if (asn1_decode_length(v, vlen, &llen, &_vlen))
+			return -EBADMSG;
+		if (vlen != 1 + llen + _vlen)
+			return -EBADMSG;
+		v += 1 + llen;
 
-		ctx->cert->raw_skid_size = vlen;
+		ctx->cert->raw_skid_size = _vlen;
 		ctx->cert->raw_skid = v;
-		kid = asymmetric_key_generate_id(v, vlen, "", 0);
+		kid = asymmetric_key_generate_id(v, _vlen, "", 0);
 		if (IS_ERR(kid))
 			return PTR_ERR(kid);
 		ctx->cert->skid = kid;
